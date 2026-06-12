@@ -1,24 +1,23 @@
 # -*- coding: utf-8 -*-
 """
-    flask.sessions
-    ~~~~~~~~~~~~~~
+flask.sessions
+~~~~~~~~~~~~~~
 
-    Implements cookie based sessions based on itsdangerous.
+Implements cookie based sessions based on itsdangerous.
 
-    :copyright: 2010 Pallets
-    :license: BSD-3-Clause
+:copyright: 2010 Pallets
+:license: BSD-3-Clause
 """
+
 import hashlib
 import warnings
 from datetime import datetime
 
-from itsdangerous import BadSignature
-from itsdangerous import URLSafeTimedSerializer
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 from werkzeug.datastructures import CallbackDict
 
 from ._compat import collections_abc
-from .helpers import is_ip
-from .helpers import total_seconds
+from .helpers import is_ip, total_seconds
 from .json.tag import TaggedJSONSerializer
 
 
@@ -370,9 +369,20 @@ class SecureCookieSessionInterface(SessionInterface):
 
             return
 
+        print("print1", response.headers.get_all("Vary"))
+
+        print("what is headers", type(response.headers))
+
         # Add a "Vary: Cookie" header if the session was accessed at all.
         if session.accessed:
-            response.headers.add("Vary", "Cookie")
+            current = response.headers.get("Vary")
+
+            if current:
+                response.headers["Vary"] = current + ", Cookie"
+            else:
+                response.headers["Vary"] = "Cookie"
+
+        print("print2", response.headers.get_all("Vary"))
 
         if not self.should_set_cookie(app, session):
             return
